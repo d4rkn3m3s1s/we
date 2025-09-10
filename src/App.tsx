@@ -16,12 +16,16 @@ import CustomerAnalyticsPage from './pages/customer/AnalyticsPage'
 import CustomerScannerPage from './pages/customer/ScannerPage'
 import CustomerNotificationsPage from './pages/customer/NotificationsPage'
 import CustomerSettingsPage from './pages/customer/SettingsPage'
+import PricingPage from './pages/PricingPage'
+import ContactPage from './pages/ContactPage'
 
 function App() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
       <Routes>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/pricing" element={<PricingPage />} />
+        <Route path="/contact" element={<ContactPage />} />
         <Route path="/dealer/login" element={<DealerLogin />} />
         <Route path="/dealer/register" element={<DealerRegister />} />
         <Route path="/dealer/dashboard" element={<DealerDashboard />} />

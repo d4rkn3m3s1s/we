@@ -72,6 +72,20 @@ function DealerLogin() {
                 </p>
               </div>
 
+              {/* Demo Credentials */}
+              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-6">
+                <h3 className="text-sm font-semibold text-blue-800 dark:text-blue-300 mb-2">
+                  🎯 Demo Hesap Bilgileri
+                </h3>
+                <div className="text-xs text-blue-700 dark:text-blue-400 space-y-1">
+                  <p><strong>E-posta:</strong> demo@bayi.com</p>
+                  <p><strong>Şifre:</strong> 123456</p>
+                  <p className="text-blue-600 dark:text-blue-300 mt-2">
+                    ℹ️ Herhangi bir e-posta ve şifre ile giriş yapabilirsiniz
+                  </p>
+                </div>
+              </div>
+
               {/* Form */}
               <form onSubmit={handleSubmit} className="space-y-6">
                 <Input

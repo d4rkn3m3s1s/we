@@ -162,7 +162,7 @@ function DealerDashboard() {
   ]
 
   return (
-    <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="flex h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
       <Sidebar userType="dealer" />
       
       <div className="flex-1 flex flex-col overflow-hidden">

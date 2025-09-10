@@ -72,6 +72,20 @@ function CustomerLogin() {
                 </p>
               </div>
 
+              {/* Demo Credentials */}
+              <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4 mb-6">
+                <h3 className="text-sm font-semibold text-green-800 dark:text-green-300 mb-2">
+                  🎯 Demo Hesap Bilgileri
+                </h3>
+                <div className="text-xs text-green-700 dark:text-green-400 space-y-1">
+                  <p><strong>E-posta:</strong> demo@musteri.com</p>
+                  <p><strong>Şifre:</strong> 123456</p>
+                  <p className="text-green-600 dark:text-green-300 mt-2">
+                    ℹ️ Herhangi bir e-posta ve şifre ile giriş yapabilirsiniz
+                  </p>
+                </div>
+              </div>
+
               {/* Form */}
               <form onSubmit={handleSubmit} className="space-y-6">
                 <Input

@@ -30,7 +30,7 @@ import GradientCard from '../../components/ui/GradientCard'
 
 function CustomerDashboard() {
   const navigate = useNavigate()
-  const { userBadges, userStats, notifications } = useBadgeSystem('current-user')
+  const { userBadges, userStats, notifications, isLoading } = useBadgeSystem('current-user')
   const { showToast } = useToast()
   const [selectedBadge, setSelectedBadge] = useState<any>(null)
   const [showUnlockAnimation, setShowUnlockAnimation] = useState(false)
@@ -78,7 +78,8 @@ function CustomerDashboard() {
       time: '2 hours ago',
       points: '+50 pts',
       status: 'completed',
-      icon: MessageSquare,
+      icon: 'P',
+      iconBg: 'bg-purple-100 text-purple-600',
       rating: 5
     },
     {
@@ -88,7 +89,8 @@ function CustomerDashboard() {
       time: '1 day ago',
       points: '+75 pts',
       status: 'completed',
-      icon: BarChart3,
+      icon: 'U',
+      iconBg: 'bg-blue-100 text-blue-600',
       rating: 4
     },
     {
@@ -98,7 +100,8 @@ function CustomerDashboard() {
       time: '3 days ago',
       points: '+25 pts',
       status: 'completed',
-      icon: Star,
+      icon: 'S',
+      iconBg: 'bg-green-100 text-green-600',
       rating: 5
     },
     {
@@ -108,7 +111,8 @@ function CustomerDashboard() {
       time: '1 week ago',
       points: '',
       status: 'pending',
-      icon: Settings,
+      icon: 'F',
+      iconBg: 'bg-orange-100 text-orange-600',
       rating: null
     }
   ]
@@ -185,7 +189,7 @@ function CustomerDashboard() {
       ['Average Rating', '4.2', 'Average rating given'],
       ['Active QR Codes', '12', 'Number of active QR codes'],
       ['Badge Count', userBadges.length.toString(), 'Total badges earned'],
-      ['Total Points', userStats.totalPoints.toString(), 'Total points accumulated']
+      ['Total Points', (userStats?.totalPoints || 0).toString(), 'Total points accumulated']
     ],
     filename: 'customer-dashboard-stats'
   }
@@ -233,8 +237,19 @@ function CustomerDashboard() {
     }
   }
 
+  if (isLoading) {
+    return (
+      <div className="flex h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600 dark:text-gray-300">Loading dashboard...</p>
+        </div>
+      </div>
+    )
+  }
+
   return (
-    <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="flex h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
       <Sidebar userType="customer" />
       
       <div className="flex-1 flex flex-col overflow-hidden">
@@ -255,24 +270,29 @@ function CustomerDashboard() {
               <GradientCard gradient="secondary" className="mb-6">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-4">
-                    <div className="w-16 h-16 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center">
-                      <span className="text-2xl">👋</span>
+                    <div className="relative">
+                      <div className="w-16 h-16 bg-gradient-to-br from-gray-200 to-gray-300 dark:from-gray-600 dark:to-gray-700 rounded-full flex items-center justify-center">
+                        <span className="text-2xl">👤</span>
+                      </div>
+                      <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center">
+                        <span className="text-xs">⭐</span>
+                      </div>
                     </div>
                     <div>
-                      <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-                        Welcome back, Ahmet!
+                      <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                        Welcome back, Sarah!
                       </h2>
                       <p className="text-gray-600 dark:text-gray-400">
                         Your feedback journey continues
                       </p>
                       <div className="flex items-center space-x-4 mt-2">
                         <div className="flex items-center space-x-2">
-                          <Award className="w-4 h-4 text-yellow-500" />
-                          <span className="text-sm text-gray-600 dark:text-gray-400">Gold Member</span>
+                          <div className="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                          <span className="text-sm text-gray-600 dark:text-gray-400 font-medium">Gold Member</span>
                         </div>
                         <div className="flex items-center space-x-2">
-                          <Zap className="w-4 h-4 text-blue-500" />
-                          <span className="text-sm text-gray-600 dark:text-gray-400">10 day streak</span>
+                          <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                          <span className="text-sm text-gray-600 dark:text-gray-400 font-medium">10 day streak</span>
                         </div>
                       </div>
                     </div>
@@ -304,17 +324,103 @@ function CustomerDashboard() {
             </motion.div>
 
             {/* Stats Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {stats.map((stat, index) => (
-                <motion.div
-                  key={stat.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                >
-                  <StatCard {...stat} />
-                </motion.div>
-              ))}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              {/* Total Feedback Card */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.1 }}
+              >
+                <Card className="bg-white dark:bg-gray-800 shadow-sm border-0 h-full">
+                  <CardBody className="p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-xl flex items-center justify-center">
+                        <MessageSquare className="w-6 h-6 text-purple-600" />
+                      </div>
+                      <Chip size="sm" color="secondary" variant="flat">+5%</Chip>
+                    </div>
+                    <div className="space-y-1">
+                      <h3 className="text-3xl font-bold text-gray-900 dark:text-white">47</h3>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">Total Feedback</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-500">No monthly goal</p>
+                    </div>
+                  </CardBody>
+                </Card>
+              </motion.div>
+
+              {/* Response Rate Card */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+              >
+                <Card className="bg-white dark:bg-gray-800 shadow-sm border-0 h-full">
+                  <CardBody className="p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="w-12 h-12 bg-cyan-100 dark:bg-cyan-900/30 rounded-xl flex items-center justify-center">
+                        <TrendingUp className="w-6 h-6 text-cyan-600" />
+                      </div>
+                      <Chip size="sm" color="success" variant="flat">+8%</Chip>
+                    </div>
+                    <div className="space-y-1">
+                      <h3 className="text-3xl font-bold text-gray-900 dark:text-white">89%</h3>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">Response Rate</p>
+                      <p className="text-xs text-green-600">Excellent performance</p>
+                    </div>
+                  </CardBody>
+                </Card>
+              </motion.div>
+
+              {/* Average Rating Card */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.3 }}
+              >
+                <Card className="bg-white dark:bg-gray-800 shadow-sm border-0 h-full">
+                  <CardBody className="p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="w-12 h-12 bg-yellow-100 dark:bg-yellow-900/30 rounded-xl flex items-center justify-center">
+                        <Star className="w-6 h-6 text-yellow-600" />
+                      </div>
+                      <Chip size="sm" className="bg-yellow-100 text-yellow-800">Excellent</Chip>
+                    </div>
+                    <div className="space-y-1">
+                      <h3 className="text-3xl font-bold text-gray-900 dark:text-white">4.6</h3>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">Avg Rating</p>
+                      <div className="flex items-center">
+                        {[...Array(5)].map((_, i) => (
+                          <Star key={i} className={`w-3 h-3 ${i < 4 ? 'text-yellow-400 fill-current' : 'text-gray-300'}`} />
+                        ))}
+                      </div>
+                    </div>
+                  </CardBody>
+                </Card>
+              </motion.div>
+
+              {/* Active QR Codes Card */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.4 }}
+              >
+                <Card className="bg-white dark:bg-gray-800 shadow-sm border-0 h-full">
+                  <CardBody className="p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center">
+                        <QrCode className="w-6 h-6 text-blue-600" />
+                      </div>
+                      <Button size="sm" variant="light" className="text-blue-600 p-1 min-w-0">
+                        + Create New
+                      </Button>
+                    </div>
+                    <div className="space-y-1">
+                      <h3 className="text-3xl font-bold text-gray-900 dark:text-white">3</h3>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">Active QR Codes</p>
+                    </div>
+                  </CardBody>
+                </Card>
+              </motion.div>
             </div>
 
             {/* Main Content Grid */}
@@ -356,47 +462,27 @@ function CustomerDashboard() {
                           transition={{ delay: index * 0.1 }}
                           className="flex items-center space-x-4 p-4 rounded-lg border border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
                         >
-                          <div className={`p-3 rounded-lg ${
-                            activity.status === 'completed' ? 'bg-green-100 text-green-600' : 'bg-yellow-100 text-yellow-600'
-                          }`}>
-                            <activity.icon className="w-5 h-5" />
+                          <div className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold text-sm ${activity.iconBg}`}>
+                            {activity.icon}
                           </div>
                           
                           <div className="flex-1 min-w-0">
-                            <div className="flex items-center space-x-2 mb-1">
+                            <div className="flex items-center justify-between mb-1">
                               <p className="text-sm font-medium text-gray-900 dark:text-white">
                                 {activity.type}
                               </p>
-                              {activity.status === 'completed' && (
-                                <CheckCircle className="w-4 h-4 text-green-500" />
-                              )}
+                              <Chip 
+                                size="sm" 
+                                color={activity.status === 'completed' ? 'success' : 'warning'}
+                                variant="flat"
+                                className="text-xs"
+                              >
+                                {activity.status}
+                              </Chip>
                             </div>
                             <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
-                              {activity.description}
+                              {activity.time} • {activity.points}
                             </p>
-                            <p className="text-xs text-gray-400">
-                              {activity.time}
-                            </p>
-                          </div>
-                          
-                          <div className="flex items-center space-x-3">
-                            {activity.rating && (
-                              <div className="flex items-center space-x-1">
-                                {[...Array(5)].map((_, i) => (
-                                  <Star 
-                                    key={i} 
-                                    className={`w-3 h-3 ${
-                                      i < activity.rating! ? 'text-yellow-400 fill-current' : 'text-gray-300'
-                                    }`} 
-                                  />
-                                ))}
-                              </div>
-                            )}
-                            {activity.points && (
-                              <Chip size="sm" className="bg-blue-100 text-blue-800">
-                                {activity.points}
-                              </Chip>
-                            )}
                           </div>
                         </motion.div>
                       ))}
